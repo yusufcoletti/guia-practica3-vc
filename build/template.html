@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica 3 paso a paso</title>
+<meta name="claude:search" content="Guía interactiva para hacer la Práctica 3 de Visión por Computador (deep learning con fastai y PyTorch) con Google Colab abierto al lado. Un mapa de metro con una línea por ejercicio marca el progreso; cada paso explica qué hacer y por qué, dice en qué celda de Colab va el código y trae botones para copiarlo. Incluye calculadora de capas convolucionales, notas por paso, buscador y un recuadro para preguntar dudas o errores a Claude.">
+<!--APP-HEAD-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE everyday study tool: calm, exact, used for hours beside Colab
+   IDEA a metro map of the assignment: one line per exercise, every station a step
+   PICTURE the route map across the top; stations fill with the line colour as steps are done
+   COLOUR white, night #0e1116; ink; line colours red, blue, amber, green, black and violet
+   TYPE Figtree 800 + Figtree; JetBrains Mono for code
+   LAYOUT laptop: title and progress, full-width map, step with a side rail; 720px and phone: one column, sticky step bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#121417,#e7e9ec);--mute:light-dark(#596170,#9aa3b0);--rule:light-dark(#e2e5ea,#262c35);--panel:light-dark(#f4f5f7,#161b22);--code:light-dark(#f5f6f8,#131820);--c-base:light-dark(#121417,#e7e9ec);--c-teoria:light-dark(#7446d6,#a58aff);--c-ej1:light-dark(#e6261f,#ff5d52);--c-ej2:light-dark(#0a5cff,#5d95ff);--c-ej3:light-dark(#ffb400,#ffc233);--c-ej4:light-dark(#00a05a,#2fd08a);--on-dark:#ffffff;--on-light:#121417}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c-ej2);outline-offset:2px}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-top:clamp(20px,3vw,40px);padding-bottom:8px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:8px 0 0}
+.score{text-align:right}
+.score b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.score span{color:var(--mute);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center;position:relative}
+.tools input{flex:1 1 220px;height:44px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);padding:0 14px;font-size:16px}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--rule);background:var(--bg);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.ok{background:var(--c-ej4);border-color:var(--c-ej4);color:#04130b}
+#status{font-size:13px;color:var(--mute);width:100%}
+#hits{position:absolute;top:52px;left:0;right:0;z-index:20;background:var(--bg);border:1.5px solid var(--rule);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.16);max-height:60vh;overflow:auto}
+#hits[hidden]{display:none}
+#hits button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;padding:10px 14px;min-height:44px}
+#hits button:hover,#hits button:focus-visible{background:var(--panel)}
+#hits small{grid-column:2;color:var(--mute);font-size:13px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-top:6px}
+.map{padding-top:12px;padding-bottom:8px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:12px;align-items:center}
+.badge{background:var(--c);color:var(--on);border-radius:8px;padding:4px 0;font-weight:800;font-size:14px;text-align:center;white-space:nowrap}
+.tw{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.track{position:relative;height:58px;margin:0 14px;min-width:calc(var(--n)*30px)}
+.track::before{content:"";position:absolute;left:4px;right:4px;top:34px;height:8px;margin-top:-4px;border-radius:4px;background:var(--c)}
+.st{position:absolute;top:34px;left:calc(13px + var(--x)*(100% - 26px));width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:4px solid var(--c);background:var(--bg);padding:0;transition:transform .15s}
+.st::after{content:"";position:absolute;inset:-11px}
+.st.done{background:var(--c)}
+.st.cur{transform:scale(1.35);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 28%,transparent)}
+.st:hover{transform:scale(1.25)}
+.grp{position:absolute;top:2px;left:calc(13px + var(--x)*(100% - 26px));transform:translateX(-11px);font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.cnt{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#where{margin:6px 0 0;color:var(--mute);font-size:14px;min-height:22px}
+#maptoggle{margin-top:4px}
+.map.closed .rows{display:none}
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding-top:8px;padding-bottom:8px}
+.bar .wrap{display:flex;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap}
+.chip .dot{margin:0}
+#bartitle{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.bar .btn{padding:0 12px}
+.step{padding-top:24px;padding-bottom:64px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
+h2{font-size:clamp(28px,3.2vw,38px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 4px;text-wrap:balance}
+.sect{color:var(--mute);margin:0}
+.colab{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border-radius:12px;padding:12px 14px;margin:16px 0 8px}
+.colab svg{flex:none;margin-top:2px}
+.colab b{display:block;font-size:14px}
+.md h4{font-size:20px;margin:28px 0 6px}
+.md p,.md li{margin:.5em 0;max-width:72ch}
+.md code{font:500 .88em "JetBrains Mono",ui-monospace,monospace;background:var(--code);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.cw{background:var(--code);border:1px solid var(--rule);border-radius:12px;margin:16px 0;max-width:100%}
+.cwh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 0 14px;font-size:13px;color:var(--mute)}
+.md pre{margin:0;padding:8px 16px 14px;overflow-x:auto;max-width:100%}
+.md pre code{background:none;padding:0;font-size:13.5px;line-height:1.55;overflow-wrap:normal;white-space:pre;display:block}
+.copy{height:34px;padding:0 12px;border-radius:8px;border:1.5px solid var(--rule);background:var(--bg);font-size:13px;font-weight:600}
+.copy.done{background:var(--c-ej4);color:#04130b;border-color:var(--c-ej4)}
+.md blockquote{margin:16px 0;padding:4px 16px;background:var(--panel);border-radius:10px}
+.md table{border-collapse:collapse;font-size:15px;margin:4px 0}
+.md th,.md td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+.md th{font-weight:800;border-bottom:2px solid var(--ink)}
+.scroll{overflow-x:auto;margin:12px 0}
+.md details{background:var(--panel);border-radius:12px;padding:8px 14px;margin:12px 0}
+.md summary{font-weight:600;cursor:pointer;min-height:32px}
+.md .math{overflow-x:auto;padding:4px 0}
+.md input[type=checkbox]{width:20px;height:20px;vertical-align:-4px;margin-right:8px;accent-color:var(--c-ej4)}
+.md li:has(>input[type=checkbox]){list-style:none;margin-left:-1.4em}
+.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
+aside{position:sticky;top:72px;display:grid;gap:16px;max-height:calc(100vh - 88px);overflow:auto;padding-bottom:4px}
+.box{background:var(--panel);border-radius:14px;padding:14px}
+.box h3{font-size:16px;margin:0 0 8px}
+.box textarea{width:100%;min-height:110px;resize:vertical;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;line-height:1.45}
+.box .meta{font-size:13px;color:var(--mute);margin-top:6px}
+#askbox{display:none}
+.has-ai #askbox{display:block}
+.has-ai #askbtn{display:inline-block}
+#askbtn{display:none}
+#answer{margin-top:10px;font-size:15px}
+#answer:empty{display:none}
+#answer pre code{font-size:12.5px}
+.widget{background:var(--panel);border-radius:14px;padding:16px;margin:24px 0}
+.widget h4{margin:0 0 4px}
+.lay{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin:10px 0}
+.lay label,.lrow label{display:grid;font-size:13px;color:var(--mute);gap:2px}
+.lay input,.lrow input,.lrow select{height:40px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px;width:100%}
+.lrow{display:grid;grid-template-columns:8.5em repeat(4,minmax(3.6em,1fr)) minmax(6em,1.3fr) 36px;gap:6px;align-items:end;padding:8px 0;border-top:1px solid var(--rule)}
+.lrow .out{font-size:14px;font-variant-numeric:tabular-nums;line-height:1.3}
+.lrow .out small{display:block;color:var(--mute);font-size:13px}
+.lrow .err{color:var(--c-ej1)}
+.lrow .x{height:36px;border:0;background:none;font-size:20px;color:var(--mute)}
+.tot{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:10px;font-weight:600}
+.tot b{font-size:22px;font-variant-numeric:tabular-nums}
+#modal{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+#modal .card{background:var(--bg);border-radius:16px;width:min(760px,100%);max-height:86vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:18px}
+#modal pre{margin:0;overflow:auto;background:var(--code);border-radius:10px;padding:14px;font:13.5px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+.hljs-keyword,.hljs-built_in{color:light-dark(#0a4fd6,#7fa8ff)}
+.hljs-string{color:light-dark(#00733f,#62d69e)}
+.hljs-comment{color:light-dark(#6a7282,#8c96a6);font-style:italic}
+.hljs-number,.hljs-literal{color:light-dark(#b8420a,#ffad70)}
+.hljs-title,.hljs-title.function_,.hljs-title.class_{color:light-dark(#a3126f,#ff8fd0)}
+.hljs-meta{color:light-dark(#7446d6,#b9a2ff)}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;overflow:visible}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.score{text-align:left}.row{grid-template-columns:58px minmax(0,1fr) 38px;gap:8px}.badge{font-size:13px}.bar .lbl{display:none}#bartitle{display:none}.bar .wrap{justify-content:space-between}.lrow{grid-template-columns:repeat(4,minmax(0,1fr))}.lrow .ty{grid-column:1/-1}.lrow .out{grid-column:1/4}.lrow .x{justify-self:end}}
+@media(prefers-reduced-motion:reduce){.st{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Práctica 3, paso a paso</h1>
+        <p class="sub">Deep Learning para Visión por Computador con fastai. Tenla al lado de Colab: cada parada del mapa es un paso.</p>
+      </div>
+      <div class="score"><b id="pct">0 de 0</b><span id="days">pasos hechos</span></div>
+    </div>
+    <div class="tools">
+      <input id="buscar" type="search" placeholder="Buscar en la guía: Grad-CAM, ignore_index, lr_find…" autocomplete="off" aria-label="Buscar en la guía">
+      <button class="btn" id="notasbtn" type="button">Mis notas</button>
+      <div id="hits" hidden></div>
+      <div id="status">Progreso guardado en este navegador.</div>
+    </div>
+  </div>
+</header>
+
+<section class="band map" id="map" aria-label="Mapa de pasos">
+  <div class="wrap">
+    <div class="rows" id="rows"></div>
+    <p id="where"></p>
+    <button class="btn" id="maptoggle" type="button">Ocultar mapa</button>
+  </div>
+</section>
+
+<div class="band bar" id="bar">
+  <div class="wrap">
+    <span class="chip" id="barchip"></span>
+    <span id="bartitle"></span>
+    <button class="btn" id="prev" type="button" aria-label="Paso anterior">←<span class="lbl"> Anterior</span></button>
+    <button class="btn" id="donebtn" type="button">Marcar hecho</button>
+    <button class="btn" id="next" type="button" aria-label="Paso siguiente"><span class="lbl">Siguiente </span>→</button>
+    <button class="btn" id="askbtn" type="button">Duda</button>
+  </div>
+</div>
+
+<main class="band step">
+  <div class="wrap grid">
+    <article>
+      <span class="chip" id="chip"></span>
+      <h2 id="title">Cargando la guía…</h2>
+      <p class="sect" id="sect"></p>
+      <div class="colab" id="colab" hidden>
+        <svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="#f9ab00" stroke-width="4"/><circle cx="19" cy="9" r="6.5" fill="none" stroke="#e8710a" stroke-width="4"/></svg>
+        <div><b>En Colab</b><span id="colabtxt"></span></div>
+      </div>
+      <div class="md" id="md"></div>
+      <div class="next">
+        <button class="btn ok" id="donenext" type="button">Hecho, siguiente paso</button>
+        <button class="btn" id="prev2" type="button">← Paso anterior</button>
+      </div>
+    </article>
+    <aside>
+      <div class="box">
+        <h3>Mis notas de este paso</h3>
+        <textarea id="nota" placeholder="Resultados, valores de tus métricas, dudas, ideas para el análisis…"></textarea>
+        <div class="meta" id="notameta">Se guardan solas.</div>
+      </div>
+      <div class="box" id="askbox">
+        <h3>Pregunta a Claude</h3>
+        <textarea id="duda" placeholder="Pega aquí el error de Colab o escribe tu duda sobre este paso."></textarea>
+        <div class="tools" style="margin-top:8px"><button class="btn pri" id="preguntar" type="button">Preguntar</button><button class="btn" id="parar" type="button" hidden>Parar</button></div>
+        <div class="meta">Claude recibe este paso de la guía y tu pregunta. La respuesta no se guarda.</div>
+        <div class="md" id="answer" aria-live="polite"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="card">
+    <h3 id="mtitle" style="margin:0">Mis notas, por pasos</h3>
+    <pre id="mtext"></pre>
+    <div class="tools" style="margin:0"><button class="btn pri" id="mcopy" type="button">Copiar todo</button><button class="btn" id="mclose" type="button">Cerrar</button></div>
+  </div>
+</div>
+
+<script type="application/json" id="guia-data">__DATA__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DATA = JSON.parse($('#guia-data').textContent);
+const ON = {base:'var(--bg)', teoria:'var(--on-dark)', ej1:'var(--on-dark)', ej2:'var(--on-dark)', ej3:'var(--on-light)', ej4:'var(--on-light)'};
+const STEPS = [];
+DATA.lines.forEach(l => l.steps.forEach((s, i) => { s.lineObj = l; s.i = i; s.k = STEPS.length; s.title = s.title.replace(/`/g, ''); STEPS.push(s); }));
+const byId = Object.fromEntries(STEPS.map(s => [s.id, s]));
+
+/* ---------- estado: navegador primero, cuenta cuando esté disponible ---------- */
+const LS = 'p3guia.v1';
+let S = {done:{}, checks:{}, notes:{}, notesAt:{}, cur:null, mapClosed:false};
+try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j) S = Object.assign(S, j); } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
+let db = null, base = '';
+const pend = {}, busy = {};
+const setStatus = t => { $('#status').textContent = t; };
+async function flush(path) {
+  if (!db || busy[path] || !pend[path]) return;
+  const o = pend[path]; pend[path] = null; busy[path] = true;
+  try { await db.doc(path).set(o); setStatus('Progreso guardado en tu cuenta de Claude y en este navegador.'); }
+  catch (e) { setStatus('No se pudo guardar en tu cuenta; sigue guardado en este navegador.'); }
+  busy[path] = false; if (pend[path]) flush(path);
+}
+const put = (path, o) => { pend[path] = o; flush(path); };
+let progT = null;
+function saveProgress() {
+  saveLocal(); clearTimeout(progT);
+  progT = setTimeout(() => { if (db) put(base + 'progress', {done:S.done, checks:S.checks, at:Date.now()}); }, 500);
+}
+
+/* ---------- markdown con fórmulas ---------- */
+const kx = (t, d) => { try { return katex.renderToString(t, {displayMode:d, throwOnError:false}); } catch (e) { return esc(t); } };
+const hasMd = typeof marked !== 'undefined';
+if (hasMd) marked.use({gfm:true, extensions:[
+  {name:'mathB', level:'block', start(s){ const i = s.indexOf('$$'); return i < 0 ? undefined : i; },
+   tokenizer(s){ const m = /^\$\$\s*([\s\S]+?)\s*\$\$(?:\n|$)/.exec(s); if (m) return {type:'mathB', raw:m[0], text:m[1]}; },
+   renderer(t){ return '<div class="math">' + (typeof katex !== 'undefined' ? kx(t.text, true) : esc(t.text)) + '</div>'; }},
+  {name:'mathI', level:'inline', start(s){ const i = s.indexOf('$'); return i < 0 ? undefined : i; },
+   tokenizer(s){ const m = /^\$(?!\$)([^$\n]+?)\$/.exec(s); if (m) return {type:'mathI', raw:m[0], text:m[1]}; },
+   renderer(t){ return typeof katex !== 'undefined' ? kx(t.text, false) : esc(t.text); }}
+]});
+const toHtml = md => hasMd ? marked.parse(md) : '<pre>' + esc(md) + '</pre>';
+const safeHtml = md => { const h = toHtml(md); return typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(h) : esc(md); };
+
+function enhance(root) {
+  root.querySelectorAll('table').forEach(t => { if (!t.parentElement.classList.contains('scroll')) { const w = document.createElement('div'); w.className = 'scroll'; t.before(w); w.append(t); } });
+  root.querySelectorAll('pre > code').forEach(c => {
+    const py = /language-python/.test(c.className);
+    if (typeof hljs !== 'undefined' && py) { try { hljs.highlightElement(c); } catch (e) {} }
+    const pre = c.parentElement, w = document.createElement('div'), h = document.createElement('div');
+    w.className = 'cw'; h.className = 'cwh'; h.innerHTML = `<span>${py ? 'Python · celda de código' : 'Texto'}</span>`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = 'Copiar';
+    b.addEventListener('click', () => copyText(c.textContent, b, c));
+    h.append(b); pre.before(w); w.append(h, pre);
+  });
+}
+async function copyText(text, btn, el) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copiado'; btn.classList.add('done'); }
+  catch (e) {
+    if (el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    btn.textContent = 'Seleccionado: pulsa Ctrl+C';
+  }
+  setTimeout(() => { btn.textContent = btn.dataset.label || 'Copiar'; btn.classList.remove('done'); }, 2200);
+}
+
+/* ---------- mapa de metro ---------- */
+function drawMap() {
+  $('#rows').innerHTML = DATA.lines.map(l => {
+    const n = l.steps.length, done = l.steps.filter(s => S.done[s.id]).length;
+    let prevG = null;
+    const parts = l.steps.map((s, i) => {
+      const x = n > 1 ? i / (n - 1) : 0.5;
+      const g = (s.group !== prevG && new Set(l.steps.map(t => t.group)).size > 1) ? `<span class="grp" style="--x:${x}">${esc(s.group)}</span>` : '';
+      prevG = s.group;
+      const cls = 'st' + (S.done[s.id] ? ' done' : '') + (cur && cur.id === s.id ? ' cur' : '');
+      return g + `<button type="button" class="${cls}" style="--x:${x}" data-id="${s.id}" title="${esc(s.num + ' ' + s.title)}" aria-label="${esc(l.name + ', paso ' + s.num + ': ' + s.title + (S.done[s.id] ? ' (hecho)' : ''))}"></button>`;
+    }).join('');
+    return `<div class="row" style="--c:var(--c-${l.id});--on:${ON[l.id]}"><span class="badge" title="${esc(l.desc)}">${esc(l.name)}</span><div class="tw"><div class="track" style="--n:${n}">${parts}</div></div><span class="cnt">${done}/${n}</span></div>`;
+  }).join('');
+  const total = STEPS.length, hechos = STEPS.filter(s => S.done[s.id]).length;
+  $('#pct').textContent = `${hechos} de ${total}`;
+  const now = new Date(), end = new Date(2026, 11, 20, 23, 59);
+  const d = Math.ceil((end - now) / 864e5);
+  $('#days').textContent = 'pasos hechos · ' + (d > 1 ? `entrega en ${d} días` : d === 1 ? 'entrega mañana' : d === 0 ? 'entrega hoy a las 23:59' : 'plazo de entrega cerrado');
+}
+$('#rows').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) go(b.dataset.id, true); });
+$('#rows').addEventListener('mouseover', e => { const b = e.target.closest('.st'); if (b) { const s = byId[b.dataset.id]; $('#where').textContent = `${s.lineObj.name} · ${s.num} ${s.title}`; } });
+$('#rows').addEventListener('mouseleave', () => showWhere());
+const showWhere = () => { if (cur) $('#where').textContent = `Estás en ${cur.lineObj.name} · ${cur.num} ${cur.title}`; };
+function setMap() { $('#map').classList.toggle('closed', !!S.mapClosed); $('#maptoggle').textContent = S.mapClosed ? 'Mostrar mapa' : 'Ocultar mapa'; }
+$('#maptoggle').addEventListener('click', () => { S.mapClosed = !S.mapClosed; saveLocal(); setMap(); });
+
+/* ---------- paso actual ---------- */
+let cur = null;
+const htmlCache = {};
+function go(id, scroll) {
+  const s = byId[id] || STEPS[0];
+  cur = s; S.cur = s.id; saveLocal();
+  if (location.hash !== '#p' + s.id) { try { location.hash = 'p' + s.id; } catch (e) {} }
+  const l = s.lineObj, chip = `<span class="dot" style="--c:var(--c-${l.id})"></span>${esc(l.name)} · ${esc(s.num)}`;
+  $('#chip').innerHTML = chip; $('#barchip').innerHTML = chip;
+  $('#title').textContent = s.title.replace(/`/g, '');
+  $('#bartitle').textContent = s.title.replace(/`/g, '');
+  $('#sect').textContent = `${s.num.split('.')[0]}. ${s.section}`;
+  $('#colab').hidden = !s.colab; $('#colabtxt').textContent = s.colab;
+  const md = $('#md');
+  md.innerHTML = htmlCache[s.id] || (htmlCache[s.id] = toHtml(s.md));
+  enhance(md); mountWidgets(md); wireChecks(md, s);
+  $('#nota').value = S.notes[s.id] || ''; $('#notameta').textContent = 'Se guardan solas.';
+  $('#answer').innerHTML = ''; $('#prev').disabled = $('#prev2').disabled = s.k === 0; $('#next').disabled = s.k === STEPS.length - 1;
+  setDone(); drawMap(); showWhere();
+  if (db) loadNote(s.id);
+  if (scroll) $('#bar').scrollIntoView({block:'start'});
+}
+function setDone() {
+  const d = !!S.done[cur.id];
+  $('#donebtn').textContent = d ? 'Hecho ✓' : 'Marcar hecho';
+  $('#donebtn').classList.toggle('ok', d);
+  $('#donenext').textContent = d ? 'Siguiente paso →' : 'Hecho, siguiente paso';
+}
+const step = k => { const s = STEPS[Math.max(0, Math.min(STEPS.length - 1, cur.k + k))]; go(s.id, true); };
+$('#prev').addEventListener('click', () => step(-1));
+$('#prev2').addEventListener('click', () => step(-1));
+$('#next').addEventListener('click', () => step(1));
+$('#donebtn').addEventListener('click', () => { S.done[cur.id] = !S.done[cur.id]; if (!S.done[cur.id]) delete S.done[cur.id]; saveProgress(); setDone(); drawMap(); });
+$('#donenext').addEventListener('click', () => { S.done[cur.id] = true; saveProgress(); if (cur.k < STEPS.length - 1) step(1); else { setDone(); drawMap(); } });
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+});
+addEventListener('hashchange', () => { const id = location.hash.slice(2); if (byId[id] && (!cur || id !== cur.id)) go(id, true); });
+
+function wireChecks(root, s) {
+  root.querySelectorAll('input[type=checkbox]').forEach((c, i) => {
+    const key = s.id + ':' + i;
+    c.disabled = false; c.checked = !!S.checks[key];
+    c.addEventListener('change', () => { if (c.checked) S.checks[key] = true; else delete S.checks[key]; saveProgress(); });
+  });
+}
+
+/* ---------- notas ---------- */
+let noteT = null;
+$('#nota').addEventListener('input', () => {
+  const id = cur.id, t = $('#nota').value;
+  S.notes[id] = t; S.notesAt[id] = Date.now(); if (!t) delete S.notes[id];
+  saveLocal(); $('#notameta').textContent = 'Guardando…';
+  clearTimeout(noteT);
+  noteT = setTimeout(() => { $('#notameta').textContent = 'Guardado.'; if (db) put(base + 'note-' + id, {step:id, text:t, at:S.notesAt[id]}); }, 700);
+});
+async function loadNote(id) {
+  try {
+    const sn = await db.doc(base + 'note-' + id).get();
+    if (sn.exists) { const d = sn.data(); if ((d.at || 0) > (S.notesAt[id] || 0)) { S.notes[id] = d.text || ''; S.notesAt[id] = d.at; saveLocal(); if (cur.id === id && document.activeElement !== $('#nota')) $('#nota').value = d.text || ''; } }
+  } catch (e) {}
+}
+function allNotes() {
+  const out = STEPS.filter(s => (S.notes[s.id] || '').trim()).map(s => `## ${s.lineObj.name} · ${s.num} ${s.title.replace(/`/g, '')}\n\n${S.notes[s.id].trim()}\n`);
+  return out.length ? out.join('\n') : 'Todavía no has escrito notas. Escríbelas en el recuadro «Mis notas de este paso».';
+}
+$('#notasbtn').addEventListener('click', () => { $('#mtext').textContent = allNotes(); $('#modal').hidden = false; $('#mclose').focus(); });
+$('#mclose').addEventListener('click', () => { $('#modal').hidden = true; $('#notasbtn').focus(); });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#mclose').click(); });
+$('#mcopy').dataset.label = 'Copiar todo';
+$('#mcopy').addEventListener('click', e => copyText($('#mtext').textContent, e.currentTarget, $('#mtext')));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) $('#mclose').click(); });
+
+/* ---------- buscador ---------- */
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const IDX = STEPS.map(s => norm(s.num + ' ' + s.title + ' ' + s.md));
+$('#buscar').addEventListener('input', () => {
+  const q = norm($('#buscar').value.trim()), box = $('#hits');
+  if (q.length < 2) { box.hidden = true; return; }
+  const res = STEPS.filter((s, i) => IDX[i].includes(q)).slice(0, 10);
+  box.innerHTML = res.length ? res.map(s => {
+    const raw = s.md, p = norm(raw).indexOf(q), snip = p < 0 ? '' : raw.slice(Math.max(0, p - 40), p + 70).replace(/\s+/g, ' ');
+    return `<button type="button" data-id="${s.id}"><span class="dot" style="--c:var(--c-${s.lineObj.id})"></span><span><b>${esc(s.lineObj.name + ' · ' + s.num)}</b> ${esc(s.title.replace(/`/g, ''))}</span><small>${esc(snip ? '…' + snip + '…' : s.section)}</small></button>`;
+  }).join('') : '<p style="padding:12px 14px;margin:0">Nada encontrado.</p>';
+  box.hidden = false;
+});
+$('#hits').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { $('#hits').hidden = true; $('#buscar').value = ''; go(b.dataset.id, true); } });
+document.addEventListener('click', e => { if (!e.target.closest('.tools')) $('#hits').hidden = true; });
+
+/* ---------- calculadora de capas ---------- */
+const EJEMPLO = () => [{t:'conv', o:16, f:3, p:1, s:1}, {t:'pool', k:2}, {t:'conv', o:32, f:3, p:1, s:1}, {t:'pool', k:2}, {t:'flat'}, {t:'fc', o:10}];
+function mountWidgets(root) {
+  root.querySelectorAll('[data-widget=capas]').forEach(w => {
+    const W = {n:32, c:3, L:EJEMPLO()};
+    w.innerHTML = `<h4>Calculadora de capas</h4><p style="margin:0;color:var(--mute);font-size:15px">Escribe tu red capa a capa: calcula la forma de salida y los parámetros con las fórmulas de esta guía. Empieza con un ejemplo; cámbialo por tu red para comprobar tus cálculos.</p>
+      <div class="lay"><label>Tamaño de entrada (N×N)<input type="number" min="1" data-k="n" value="32"></label><label>Canales de entrada<input type="number" min="1" data-k="c" value="3"></label></div>
+      <div class="lrows"></div>
+      <div class="tools" style="margin-top:8px"><button class="btn" type="button" data-a="add">Añadir capa</button><button class="btn" type="button" data-a="reset">Volver al ejemplo</button></div>
+      <div class="tot"></div>`;
+    const rowsEl = w.querySelector('.lrows');
+    const field = (i, k, lab, v) => `<label>${lab}<input type="number" min="0" data-i="${i}" data-k="${k}" value="${v}"></label>`;
+    const build = () => {
+      rowsEl.innerHTML = W.L.map((l, i) => `<div class="lrow"><label class="ty">Capa ${i + 1}<select data-i="${i}" data-k="t">${[['conv','Conv2d'],['pool','Pool k×k'],['flat','Flatten'],['fc','Linear (FC)']].map(([v, t]) => `<option value="${v}"${l.t === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` +
+        (l.t === 'conv' ? field(i, 'o', 'C_out', l.o) + field(i, 'f', 'F', l.f) + field(i, 'p', 'P', l.p) + field(i, 's', 'S', l.s)
+         : l.t === 'pool' ? field(i, 'k', 'k', l.k) + '<span></span><span></span><span></span>'
+         : l.t === 'fc' ? field(i, 'o', 'n_out', l.o) + '<span></span><span></span><span></span>'
+         : '<span></span><span></span><span></span><span></span>') +
+        `<div class="out" data-out="${i}"></div><button class="x" type="button" data-a="del" data-i="${i}" aria-label="Quitar capa ${i + 1}">×</button></div>`).join('');
+      calc();
+    };
+    const calc = () => {
+      let c = W.c, h = W.n, flat = null, total = 0, fc = 0, bad = false;
+      W.L.forEach((l, i) => {
+        const o = w.querySelector(`[data-out="${i}"]`); let shape = '', par = 0, f = '', err = '';
+        if (bad) err = 'revisa la capa anterior';
+        else if (l.t === 'conv') {
+          if (flat !== null) err = 'Conv después de Flatten';
+          else { const hh = Math.floor((h + 2 * l.p - l.f) / l.s) + 1; if (!(hh > 0) || !l.s) err = 'tamaño de salida ≤ 0'; else { par = l.o * (l.f * l.f * c + 1); f = `${l.o}·(${l.f}·${l.f}·${c}+1)`; c = l.o; h = hh; shape = `${c}×${h}×${h}`; } }
+        } else if (l.t === 'pool') {
+          if (flat !== null) err = 'Pool después de Flatten';
+          else { const hh = Math.floor((h - l.k) / (l.k || 1)) + 1; if (!(hh > 0) || !l.k) err = 'tamaño de salida ≤ 0'; else { h = hh; shape = `${c}×${h}×${h}`; f = 'sin parámetros'; } }
+        } else if (l.t === 'flat') { flat = flat ?? c * h * h; shape = `${flat}`; f = `${c}·${h}·${h}`; }
+        else { if (flat === null) err = 'falta un Flatten antes'; else { par = l.o * (flat + 1); f = `${l.o}·(${flat}+1)`; fc += par; flat = l.o; shape = `${flat}`; } }
+        if (err) bad = true; total += par;
+        o.innerHTML = err ? `<span class="err">${esc(err)}</span>` : `${esc(shape)}<small>${par ? esc(par.toLocaleString('es-ES') + ' = ' + f) : esc(f)}</small>`;
+      });
+      w.querySelector('.tot').innerHTML = bad ? '' : `<span>Parámetros totales <b>${total.toLocaleString('es-ES')}</b></span><span>En capas FC <b>${total ? (100 * fc / total).toFixed(2).replace('.', ',') : '0'} %</b></span>`;
+    };
+    w.addEventListener('input', e => {
+      const k = e.target.dataset.k, i = e.target.dataset.i; if (!k) return;
+      const v = Math.max(0, parseInt(e.target.value, 10) || 0);
+      if (i === undefined) W[k] = v; else if (k !== 't') W.L[i][k] = v;
+      calc();
+    });
+    w.addEventListener('change', e => {
+      if (e.target.dataset.k !== 't') return;
+      const i = +e.target.dataset.i, t = e.target.value;
+      W.L[i] = t === 'conv' ? {t, o:8, f:3, p:1, s:1} : t === 'pool' ? {t, k:2} : t === 'fc' ? {t, o:10} : {t};
+      build();
+    });
+    w.addEventListener('click', e => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'add') W.L.push({t:'fc', o:10}); else if (a === 'reset') { W.L = EJEMPLO(); } else if (a === 'del') W.L.splice(+e.target.dataset.i, 1);
+      build();
+    });
+    build();
+  });
+}
+
+/* ---------- preguntar a Claude ---------- */
+let sample = null, ac = null;
+$('#askbtn').addEventListener('click', () => { $('#askbox').scrollIntoView({block:'center'}); $('#duda').focus(); });
+$('#parar').addEventListener('click', () => ac?.abort());
+$('#preguntar').addEventListener('click', async () => {
+  const q = $('#duda').value.trim(), out = $('#answer');
+  if (!q || !sample) return;
+  ac?.abort(); ac = new AbortController();
+  const s = cur;
+  const prompt = `Eres tutor de la asignatura Visión por Computador (Universidad de Granada). El estudiante hace la Práctica 3 (deep learning con fastai 2.8 y PyTorch en Google Colab) y está en este paso de su guía: «${s.lineObj.name} · ${s.num} ${s.title}» (sección: ${s.section}).
+
+Contenido del paso en la guía:
+"""
+${s.md.slice(0, 9000)}
+"""
+
+Pregunta o error del estudiante:
+"""
+${q}
+"""
+
+Responde en español, claro y breve. Si es un error de Colab, explica la causa probable y cómo arreglarlo. Explica siempre el porqué con la teoría. Puedes dar fragmentos de código cortos, pero no resuelvas apartados enteros: el estudiante quiere entender y escribir su propio análisis. Usa Markdown.`;
+  out.textContent = 'Pensando…'; $('#preguntar').disabled = true; $('#parar').hidden = false;
+  try {
+    const r = await sample(prompt, {signal:ac.signal, cache:false, modelTier:'default', onText:({text}) => { out.innerHTML = safeHtml(text); }});
+    out.innerHTML = safeHtml(r.text || ''); enhance(out);
+    if (r.truncated) out.insertAdjacentHTML('beforeend', '<p class="meta">La respuesta se cortó por su longitud.</p>');
+  } catch (e) {
+    if (e?.code === 'not_granted') { document.body.classList.remove('has-ai'); sample = null; }
+    else if (e?.name === 'AbortError' || ac.signal.aborted) out.insertAdjacentHTML('beforeend', '<p class="meta">Parado.</p>');
+    else out.textContent = e?.code === 'rate_limited' ? 'Demasiadas preguntas seguidas. Espera un poco y vuelve a intentarlo.' : 'No se pudo obtener respuesta. Vuelve a intentarlo.';
+  }
+  $('#preguntar').disabled = false; $('#parar').hidden = true;
+});
+
+/* ---------- arranque ---------- */
+setMap();
+const first = location.hash.startsWith('#p') && byId[location.hash.slice(2)] ? location.hash.slice(2) : (S.cur && byId[S.cur] ? S.cur : (STEPS.find(s => !S.done[s.id]) || STEPS[0]).id);
+go(first, false);
+
+if (window.claude?.use) {
+  claude.use('sample').then(s => { if (s) { sample = s; document.body.classList.add('has-ai'); } }).catch(() => {});
+  Promise.all([claude.use('db'), claude.use('user')]).then(async ([d, u]) => {
+    if (!d || !u) return;
+    const id = await u.id(); if (!id) return;
+    const b = 'data/users/' + id + '/';
+    const t = setTimeout(() => setStatus('Tu cuenta no responde; el progreso se guarda en este navegador.'), 10000);
+    const snap = await d.doc(b + 'progress').get();
+    clearTimeout(t);
+    db = d; base = b;
+    if (snap.exists) { const x = snap.data(); S.done = Object.assign({}, x.done || {}); S.checks = Object.assign({}, x.checks || {}); saveLocal(); }
+    else if (snap.metadata && snap.metadata.fromCache === false && (Object.keys(S.done).length || Object.keys(S.checks).length)) put(b + 'progress', {done:S.done, checks:S.checks, at:Date.now()});
+    setStatus('Progreso guardado en tu cuenta de Claude y en este navegador.');
+    try {
+      const col = await d.collection('data/users/' + id).get();
+      col.docs.forEach(n => { const x = n.data(); if (x && x.step && typeof x.text === 'string' && (x.at || 0) > (S.notesAt[x.step] || 0)) { S.notes[x.step] = x.text; S.notesAt[x.step] = x.at; } });
+      saveLocal();
+    } catch (e) {}
+    setDone(); drawMap(); showWhere();
+    $('#md').querySelectorAll('input[type=checkbox]').forEach((c, i) => { c.checked = !!S.checks[cur.id + ':' + i]; });
+    if (document.activeElement !== $('#nota')) $('#nota').value = S.notes[cur.id] || '';
+  }).catch(() => setStatus('Progreso guardado en este navegador.'));
+}
+}
+</script>
+<!--APP-SCRIPT-->
+</body>
+</html>
