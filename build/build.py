@@ -10,8 +10,7 @@ from pathlib import Path
 md_path, tpl_path, out_path = map(Path, sys.argv[1:4])
 APP = '--app' in sys.argv[4:]
 APP_HEAD = '''<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1116">
+<meta name="theme-color" content="#52231a">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">'''
 APP_SCRIPT = '''<script>

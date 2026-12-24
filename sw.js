@@ -1,9 +1,10 @@
 // Service worker: la app funciona sin conexión después de la primera visita.
 // Páginas propias: primero la red (así se ven las actualizaciones), y la caché si no hay conexión.
 // Librerías y fuentes de CDN: primero la caché (no cambian, son versiones fijas).
-const CACHE = 'p3guia-v1';
+const CACHE = 'p3guia-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg',
-              './icons/icon-192.png', './icons/icon-512.png'];
+              './icons/icon-192.png', './icons/icon-512.png',
+              './fonts/figtree.woff2', './fonts/geist-mono.woff2'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js',
